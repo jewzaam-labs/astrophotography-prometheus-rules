@@ -1,82 +1,101 @@
-import os
-import shutil
 import argparse
+import os
 import re
+import shutil
+import sys
 
-if __name__ == '__main__':
+EXIT_SUCCESS = 0
+EXIT_ERROR = 1
+
+R_STARS = re.compile(".*STARS_([0-9]+)[^0-9].*")
+R_RMSAC = re.compile(".*RMSAC_([.0-9]+)[^.0-9].*")
+
+
+def parse_metrics(filename):
+    """Return (stars, rmsac) from a filename, or None if either is missing."""
+    m_stars = R_STARS.match(filename)
+    m_rmsac = R_RMSAC.match(filename)
+    if m_stars is None or m_rmsac is None:
+        return None
+    try:
+        return int(m_stars.group(1)), float(m_rmsac.group(1))
+    except ValueError:  # e.g. "RMSAC_1.2.3_"
+        return None
+
+
+def should_reject(stars, rmsac, stars_min, rmsac_max):
+    return stars < stars_min or rmsac > rmsac_max
+
+
+def scan_dir(dirpath):
+    """Return {filename: (stars, rmsac)} for the fits files in dirpath.
+
+    Fits files whose name lacks the metrics are skipped with a warning.
+    """
+    metrics = {}
+    for filename in os.listdir(dirpath):
+        if "fits" not in filename:
+            continue
+        parsed = parse_metrics(filename)
+        if parsed is None:
+            print(f"Skipping '{filename}': no STARS_/RMSAC_ values.", file=sys.stderr)
+            continue
+        metrics[filename] = parsed
+    return metrics
+
+
+def reject_files(dirpath, metrics, stars_min, rmsac_max, rejectdir):
+    count = 0
+    for filename, (stars, rmsac) in metrics.items():
+        if should_reject(stars, rmsac, stars_min, rmsac_max):
+            count += 1
+            target = os.path.join(rejectdir, dirpath)
+            os.makedirs(target, exist_ok=True)
+            shutil.move(os.path.join(dirpath, filename), os.path.join(target, filename))
+    return count
+
+
+def ask_stars_min():
+    """Prompt for the minimum star count; None when the answer is not a number."""
+    answer = input("Minimum stars to keep: ")
+    if not answer:
+        return 0
+    try:
+        return int(answer)
+    except ValueError:
+        return None
+
+
+def cull_dir(dirpath, rmsac_max, rejectdir):
+    metrics = scan_dir(dirpath)
+    if not metrics:
+        return
+    stars = [s for s, _ in metrics.values()]
+    rmsacs = [r for _, r in metrics.values()]
+    print("==============================")
+    print(f"Images found in '{dirpath}'.")
+    print(f"RMSAC values: min={min(rmsacs)}, max={max(rmsacs)}")
+    print(f"Star counts:  min={min(stars)}, max={max(stars)}")
+    stars_min = ask_stars_min()
+    if stars_min is None:
+        print("Not a number, skipping this directory.", file=sys.stderr)
+        return
+    count = reject_files(dirpath, metrics, stars_min, rmsac_max, rejectdir)
+    print("------------------------------")
+    print(f"Rejected file count: {count}")
+    print("==============================")
+
+
+def main(argv=None):
     parser = argparse.ArgumentParser(description="initial culling of files logs as prometheus metrics.")
-    parser.add_argument("--max_rmsac", type=float, help="maximum rmsac to keep (not inclusive, this value is rejected)")
-    parser.add_argument("--rejectdir", type=str, help="directory to put all rejected images into (relative dir struture is preserved)")
-    
-    # treat args parsed as a dictionary
-    args = vars(parser.parse_args())
-
-    user_rmsac_max = 1.0
-    if "max_rmsac" in args and args["max_rmsac"] is not None:
-        user_rmsac_max = float(args["max_rmsac"])
-
-    user_rejectdir = args["rejectdir"]
-
-    r_stars = re.compile(".*STARS_([0-9]+)[^0-9].*")
-    r_rmsac = re.compile(".*RMSAC_([.0-9]+)[^.0-9].*")
+    parser.add_argument("--max_rmsac", type=float, default=1.0, help="rmsac above this is rejected")
+    parser.add_argument("--rejectdir", type=str, required=True, help="directory for rejected images")
+    args = parser.parse_args(argv)
 
     for dirpath, _, _ in os.walk(f".{os.sep}"):
-        found = {
-            "stars_max": 0,
-            "stars_min": 99999999,
-            "rmsac_max": 0,
-            "rmsac_min": 99999999,
-        }
-        images_found = False
-        for filename in os.listdir(dirpath):
-            if "fits" in filename:
-                images_found = True
+        cull_dir(dirpath, args.max_rmsac, args.rejectdir)
+    return EXIT_SUCCESS
 
-                m_stars = r_stars.match(filename)
-                stars = int(m_stars.group(1))
-                if stars > found["stars_max"]:
-                    found["stars_max"] = stars
-                if stars < found["stars_min"]:
-                    found["stars_min"] = stars
 
-                m_rmsac = r_rmsac.match(filename)
-                rmsac = float(m_rmsac.group(1))
-                if rmsac > found["rmsac_max"]:
-                    found["rmsac_max"] = rmsac
-                if rmsac < found["rmsac_min"]:
-                    found["rmsac_min"] = rmsac
-        if images_found:
-            print("==============================")
-            print(f"Images found in '{dirpath}'.")
-            print(f"RMSAC values: min={found['rmsac_min']}, max={found['rmsac_max']}")
-            print(f"Star counts:  min={found['stars_min']}, max={found['stars_max']}")
-            user_stars_min = input("Minimum stars to keep: ")
-
-            if user_stars_min is None or user_stars_min == "":
-                user_stars_min = 0
-            else:
-                user_stars_min = int(user_stars_min)
-
-            reject_count = 0
-            for filename in os.listdir(dirpath):
-                if "fits" in filename:
-                    reject_image = False
-                    m_stars = r_stars.match(filename)
-                    stars = int(m_stars.group(1))
-                    if stars < user_stars_min:
-                        reject_image = True
-
-                    m_rmsac = r_rmsac.match(filename)
-                    rmsac = float(m_rmsac.group(1))
-                    if rmsac > user_rmsac_max:
-                        reject_image = True
-
-                    if reject_image:
-                        reject_count += 1
-                        # create target directory
-                        os.makedirs(os.path.join(user_rejectdir, dirpath), exist_ok=True)
-                        # move the file
-                        shutil.move(os.path.join(dirpath, filename), os.path.join(user_rejectdir, dirpath, filename))
-            print("------------------------------")
-            print(f"Rejected file count: {reject_count}")
-            print("==============================")
+if __name__ == '__main__':
+    sys.exit(main())
