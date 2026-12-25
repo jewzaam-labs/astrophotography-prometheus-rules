@@ -19,4 +19,4 @@ test-links:  ## Validate local markdown links and anchors
 	$(PYTHON) scripts/check-links.py
 
 test-rules:  ## Validate Prometheus rule files with promtool
-	docker run --rm --entrypoint promtool -v "$(CURDIR)/prometheus:/rules:ro" prom/prometheus:v3.17.0 check rules /rules/*.yml
+	docker run --rm --entrypoint sh -v "$(CURDIR)/prometheus:/rules:ro" prom/prometheus:v3.17.0 -c 'promtool check rules /rules/*.yml'
