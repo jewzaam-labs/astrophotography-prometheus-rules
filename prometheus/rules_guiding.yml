@@ -9,6 +9,7 @@ groups:
             AND on() condition:is_night > 0
       for: 2m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Guiding has lost stars when starting guiding.  Possibly calibration caused guide star to drift.
@@ -20,6 +21,7 @@ groups:
             AND on() condition:is_night > 0
       for: 10m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: Guiding has lost stars.  Check clouds, autofocus, obstructions, dew, etc.
@@ -31,6 +33,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Guiding has stopped while taking images, possibly the process has crashed.
@@ -41,6 +44,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Guiding is stuck dithering or settling.  This can indicate guiding software has crashed.
@@ -53,6 +57,7 @@ groups:
             device:telescope:is_tracking == 0
             AND on() condition:is_night > 0
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Guiding while tracking is disabled.  Possibly mount halted due to past meridian.

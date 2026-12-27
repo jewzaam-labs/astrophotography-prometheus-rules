@@ -11,6 +11,7 @@ groups:
             AND on() condition:is_night > 0
       for: 15m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Meridian flip is taking a long time.  Probably unable to plate solve or guiding is stuck.
@@ -20,6 +21,7 @@ groups:
             AND on() condition:is_night > 0
       for: 1m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |
@@ -32,6 +34,7 @@ groups:
             and on(host) condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |
