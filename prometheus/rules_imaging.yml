@@ -29,6 +29,7 @@ groups:
             rate(nina_error_total{module=~"ASTAPSolver.*"}[5m])>0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: ASTAP is not able to solve images on host "{{ .Labels.Host }}", check mount limits and tracking.
@@ -39,6 +40,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Imaging has stopped on host "{{ .Labels.Host }}", possibly the process has crashed.
@@ -49,6 +51,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: |
@@ -58,6 +61,7 @@ groups:
       expr: rate(nina_error_total{module="Telescope",type="SideOfPier"}[1m])>0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |
@@ -77,6 +81,7 @@ groups:
             #imaging:input:filter>0
       for: 2m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: "Imaging software waiting for user input.  Item: {{ .Labels.Item }}"
@@ -92,6 +97,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: "Imaging software waiting for user input.  Item: {{ .Labels.Item }}"
@@ -101,6 +107,7 @@ groups:
             AND on() condition:is_night > 0
       for: 15m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: "Imaging software waiting for user input.  Item: {{ .Labels.Item }}"
@@ -112,6 +119,7 @@ groups:
             absent(nina_status{category!~".*Instruction Set.*",item=~"Center.*"}>0)
       for: 0m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: |
@@ -123,6 +131,7 @@ groups:
             nina_status{category!~".*Instruction Set.*",item=~"Center.*"}>0
       for: 15m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |
@@ -136,6 +145,7 @@ groups:
             nina_status{category!~".*Instruction Set.*",item="MeridianFlip"}>0
       for: 15m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |
@@ -151,6 +161,7 @@ groups:
             AND on() device:telescope:is_tracking > 0
       for: 120m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |
@@ -163,6 +174,7 @@ groups:
             condition:is_night > 0
       for: 10m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: |
@@ -175,6 +187,7 @@ groups:
             avg_over_time(nina_detect{type="HFR"}[1h]) > 1
       for: 15m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: |
@@ -185,6 +198,7 @@ groups:
       expr: (device:telescope:is_connected > 0 and on (host) alpaca_focuser_temperature < -50 and on () condition:is_night) > 0
       for: 1m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: Focuser is reporting temperature is very low.  Just need to disconnect focuser, reconnect in NINA, and verify temperature.
@@ -195,6 +209,7 @@ groups:
             condition:is_night > 0
       for: 1m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: "Focuser failed to autofocus.  Reverted to previous focus position.  Likely indicator of obstruction: clouds, tree, house."
@@ -205,6 +220,7 @@ groups:
             # don't limit to connected to telescope, could be taking calibration images.
       for: 1m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Unable to save images.  Stop sequence and try to save snapshot.  Might need to reconnect cameras.
@@ -216,6 +232,7 @@ groups:
             AND on() condition:is_night > 0
       for: 1m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Taking image but camera sensor is warm.  Did cooling get skipped?
@@ -230,6 +247,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Taking image of DSO but not guiding.  Guiding crashed or was missed in sequence.
@@ -242,6 +260,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Taking image of DSO but not guiding.  PHD2 may not be running (absense of metrics).
@@ -251,6 +270,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Guiding but not taking images.  Possibly NINA not running?
@@ -260,6 +280,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Guiding but not taking images.  Possibly NINA froze?
@@ -269,6 +290,7 @@ groups:
             on(job) group_left condition:is_night > 0
       for: 10m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Waiting for target too long.  Probably misconfigured sequence conditions.
@@ -279,6 +301,7 @@ groups:
             AND on() condition:is_night > 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Imaging is stuck somehow, probably need to restart NINA.
@@ -287,6 +310,7 @@ groups:
       expr: device:telescope:is_connected * on(host) group_right
             rate(nina_error_total{type=~"Capture.*"}[5m]) > 0
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Errors capturing images.  Likely unable to download images.  Restart camera.
@@ -302,6 +326,7 @@ groups:
             )
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Scope is connected, at least 45 minutes of night is left, it is not overcast, but no sequence is running.
@@ -320,6 +345,7 @@ groups:
             AND on() device:telescope:is_tracking > 0
       for: 15m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Target Scheduler plugin is stuck or waiting (no targets).
@@ -328,6 +354,7 @@ groups:
       expr: alpaca_camera_coolerpower > 85
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Camera cooler power is above 85% on host "{{ .Labels.host }}".  Cooler is near its limit, check ambient temperature, cooling target and fans.
@@ -340,6 +367,7 @@ groups:
             AND on() device:telescope:is_tracking > 0
       for: 10m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Waiting for a long time, sequence is stuck somehow.

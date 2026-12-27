@@ -11,6 +11,7 @@ groups:
             max(weather_precip_probability{source="openweathermap",when=~"now|[+]1h"})>3
       for: 0m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Chance of rain is {{ .Value }}%.  Look at other weather sources and decide...
@@ -21,6 +22,7 @@ groups:
             max without(when) (weather_precip_probability{source="openweathermap",when="+1h"}) > 0
       for: 0m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: It is likely to rain soon ({{ .Value }}mm)!  Consider shutting it down.
@@ -31,6 +33,7 @@ groups:
             max without(when,unit,type) (weather_wind{source="openweathermap",when=~"now|[+]1h",unit="kph"})>10
       for: 5m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: Moderatly high winds, {{ .Value }} kph, can disrupt imaging and cause elongated stars.
@@ -39,6 +42,7 @@ groups:
       expr: max without(when,unit,type) (weather_wind{source="openweathermap",when=~"now|[+]1hr",unit="kph"})>32
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Extremely high winds, {{ .Value }} kph, can cause damage to equipment.  Move what you can inside.
@@ -48,6 +52,7 @@ groups:
             absent(device:telescope:was_connected>0)
       for: 10m # we're rate limited, give it time to collect new metrics on restart
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: |
@@ -59,6 +64,7 @@ groups:
             device:telescope:was_connected>0
       for: 4m # we're rate limited, pull metrics every 100s.  and alert is based on rate of change.  so give it time to recover
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |

@@ -12,6 +12,7 @@ groups:
             windows_thermalzone_percent_passive_limit > 0.9
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: Computer "{{ .Labels.host }}" temperature is above 90% threshold.
@@ -21,6 +22,7 @@ groups:
             avg without (core) (irate(windows_cpu_time_total{mode="idle"}[1m])) < 0.1
       for: 5m
       labels:
+        domain: astrophotography
         severity: warning
       annotations:
         message: |
@@ -32,6 +34,7 @@ groups:
       expr: computer:was_connected > 0 and on(host) computer:is_connected == 0
       for: 5m
       labels:
+        domain: astrophotography
         severity: critical
       annotations:
         message: |

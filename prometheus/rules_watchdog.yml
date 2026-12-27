@@ -5,6 +5,7 @@ groups:
     - alert: Watchdog
       expr: vector(1)
       labels:
+        domain: astrophotography
         severity: warning
         service: watchdog
       annotations:
