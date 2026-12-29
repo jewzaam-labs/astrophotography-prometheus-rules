@@ -6,7 +6,8 @@ groups:
     - record: imaging:was_sequence_running
       expr: avg_over_time(imaging:is_sequence_running[30m])
     - record: imaging:is_exposing
-      expr: nina_status{category="Camera",item="TakeExposure"}
+      # Target Scheduler runs exposures under category="Scheduler"; the Camera series stays 0 then.
+      expr: max without(category) (nina_status{category=~"Camera|Scheduler",item="TakeExposure"})
     - record: imaging:is_focusing
       expr: nina_status{category!~".*Instruction Set.*",item="RunAutofocus"}
     - record: imaging:was_exposing
