@@ -1,0 +1,25 @@
+# Opens or updates the setup-k3s PR that moves the pinned astro rule SHAs (standards/build/astro-rules-bump.md).
+# paths = the files this repo contributes in setup-k3s scripts/astro-rules.sources; keep them equal.
+name: astro-rules-bump
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'prometheus/rules_computer.yml'
+      - 'prometheus/rules_equipment.yml'
+      - 'prometheus/rules_guiding.yml'
+      - 'prometheus/rules_imaging.yml'
+      - 'prometheus/rules_night.yml'
+      - 'prometheus/rules_weather.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    uses: jewzaam-labs/standards/.github/workflows/astro-rules-bump.yml@21ed0cae54d24e495b0aa8e8363cc19a7bbc9985
+    with:
+      client-id: ${{ vars.IMAGE_BUMP_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.IMAGE_BUMP_PRIVATE_KEY }}
