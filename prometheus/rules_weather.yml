@@ -7,7 +7,7 @@ groups:
       expr: min without(job) (rate(weather_success_total{source="openweathermap"}[6m]))
 
     - alert: PrecipitationChance
-      expr: device:telescope:was_connected * on()
+      expr: device:telescope:was_connected * on() group_left
             max(weather_precip_probability{source="openweathermap",when=~"now|[+]1h"})>3
       for: 0m
       labels:
@@ -17,8 +17,8 @@ groups:
         message: Chance of rain is {{ .Value }}%.  Look at other weather sources and decide...
 
     - alert: PrecipitationSoon
-      expr: device:telescope:was_connected * on() 
-            max without(when) (weather_precip_intensity{source="openweathermap",when="+1h"}) * on()
+      expr: device:telescope:was_connected * on() group_left
+            max without(when) (weather_precip_intensity{source="openweathermap",when="+1h"}) * on() group_left
             max without(when) (weather_precip_probability{source="openweathermap",when="+1h"}) > 0
       for: 0m
       labels:
