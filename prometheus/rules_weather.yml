@@ -29,7 +29,7 @@ groups:
 
 
     - alert: DisruptiveWind
-      expr: device:telescope:is_connected * on()
+      expr: device:telescope:is_connected * on() group_left
             max without(when,unit,type) (weather_wind{source="openweathermap",when=~"now|[+]1h",unit="kph"})>10
       for: 5m
       labels:
