@@ -256,7 +256,7 @@ groups:
     - alert: UnguidedImaging
       expr: (nina_status{category!~".*Instruction Set.*",item=~".*(TargetSchedulerContainer|DeepSkyObjectContainer)"} - on(host)
               max by(host) (nina_status{category!~".*Instruction Set.*",item=~"Center.*"}))
-            * on()
+            * on() group_left
             absent(guiding:status:is_guiding) > 0
             AND on() condition:is_night > 0
       for: 5m
