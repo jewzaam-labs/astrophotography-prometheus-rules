@@ -21,5 +21,6 @@ jobs:
     uses: jewzaam-labs/standards/.github/workflows/astro-rules-bump.yml@21ed0cae54d24e495b0aa8e8363cc19a7bbc9985
     with:
       client-id: ${{ vars.IMAGE_BUMP_CLIENT_ID }}
+      label: automated-review/skipped
     secrets:
       private-key: ${{ secrets.IMAGE_BUMP_PRIVATE_KEY }}
