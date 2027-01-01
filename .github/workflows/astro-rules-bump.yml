@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   bump:
-    uses: jewzaam-labs/standards/.github/workflows/astro-rules-bump.yml@21ed0cae54d24e495b0aa8e8363cc19a7bbc9985
+    uses: jewzaam-labs/standards/.github/workflows/astro-rules-bump.yml@97507d61b04abf64d31644bbe8a5fdfe46d5d6bf
     with:
       client-id: ${{ vars.IMAGE_BUMP_CLIENT_ID }}
     secrets:
